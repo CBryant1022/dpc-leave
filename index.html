@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Pi
 .wrap{max-width:1180px;margin:0 auto;padding:24px 20px 48px}
 h1{font-size:22px;font-weight:600;margin:0 0 4px}
 .sub{color:var(--tx2);margin:0 0 20px;font-size:13px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 .kpi .l{font-size:12px;color:var(--tx2)}
 .kpi .v{font-size:26px;font-weight:600;margin-top:2px}
@@ -198,13 +198,15 @@ function stats(){
  return{C,D,uC,uD,pC,pD,rC:C-uC-pC,rD:D-uD-pD};
 }
 
+function overlap(){let d=0,t=0;actual.forEach(r=>{let c=0;for(let n=r.a;n<=r.b;n++)if(inAny(n,holR)>=0)c++;d+=c;if(c)t++});return{d,t}}
 function renderKpis(){
- const s=stats();
+ const s=stats(), ov=overlap(), holTotal=holR.reduce((x,h)=>x+h.b-h.a+1,0);
  const pct=x=>s.D?Math.max(0,Math.min(100,x/s.D*100)):0;
  kpis.innerHTML=`
  <div class="kpi"><div class="l">全年額度</div><div class="v">${s.C} 次 / ${s.D} 天</div><div class="s">每次 ${pDays.value} 天</div></div>
  <div class="kpi"><div class="l">已休</div><div class="v" style="color:var(--used)">${s.uC} 次 / ${s.uD} 天</div><div class="s">返台假天數</div></div>
  <div class="kpi"><div class="l">預排</div><div class="v" style="color:var(--plan)">${s.pC} 次 / ${s.pD} 天</div><div class="s">日曆上圈選的虛線</div></div>
+ <div class="kpi hl"><div class="l">實際休假與國假重疊</div><div class="v" style="color:var(--holln)">${ov.d} 天</div><div class="s">${ov.t} 次休假含國假｜國假全年 ${holTotal} 天</div></div>
  <div class="kpi ${s.rC<0||s.rD<0?'warn':''}"><div class="l">剩餘（扣除預排後）</div><div class="v">${s.rC} 次 / ${s.rD} 天</div>
   <div class="bar"><span style="width:${pct(s.uD)}%;background:var(--used)"></span><span style="width:${pct(s.pD)}%;background:var(--plan)"></span></div>
   <div class="s">${s.rC<0||s.rD<0?'已超過額度':'綠＝已休，橘＝預排'}</div></div>`;
