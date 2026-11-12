@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 返台假日曆與預排</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--line:#e4e2da;--tx:#1f1f1d;--tx2:#6b6a64;--tx3:#9a988f;
+--used:#1D9E75;--usedbg:#E1F5EE;--usedtx:#085041;--plan:#BA7517;--planbg:#FAEEDA;--plantx:#633806;--sel:#378ADD;--hol:#FBEAF0;--holtx:#72243E;--holln:#D4537E;--selbg:#E6F1FB;--red:#A32D2D;--redbg:#FCEBEB}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1e;--line:#33332f;--tx:#ecebe6;--tx2:#a8a69e;--tx3:#77756e;
+--usedbg:#085041;--usedtx:#9FE1CB;--planbg:#633806;--plantx:#FAC775;--selbg:#0C447C;--hol:#4B1528;--holtx:#F4C0D1;--redbg:#501313;--red:#F09595}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px}
+.sub{color:var(--tx2);margin:0 0 20px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.kpi .l{font-size:12px;color:var(--tx2)}
+.kpi .v{font-size:26px;font-weight:600;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--tx3)}
+.kpi.warn .v{color:var(--red)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;display:flex;margin-top:8px}
+.bar span{display:block;height:100%}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.param label{font-size:13px;color:var(--tx2);margin-right:6px}
+.param input{width:64px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--tx);font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2);margin-right:14px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.hint{font-size:13px;color:var(--tx2);margin-top:10px}
+.msg{font-size:13px;margin-top:8px;min-height:18px}
+.msg.err{color:var(--red)}.msg.ok{color:var(--used)}
+button{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--tx);cursor:pointer}
+button:hover{background:var(--bg)}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mt{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:6px}
+.badges{display:flex;gap:4px}
+.bd{font-size:11px;font-weight:500;padding:1px 8px;border-radius:6px}
+.bd.u{background:var(--usedbg);color:var(--usedtx)}
+.bd.o{background:var(--hol);color:var(--holtx);border:1px solid #ED93B1}
+.bd.p{background:var(--planbg);color:var(--plantx)}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.h{font-size:11px;color:var(--tx3);padding-bottom:2px}
+.d{font-size:12px;line-height:26px;border-radius:6px;cursor:pointer;user-select:none;border:1.5px solid transparent}
+.d:hover{border-color:var(--tx3)}
+.we{color:var(--tx2)}
+.used{background:var(--used);color:#fff;cursor:default}
+.used:hover{border-color:transparent}
+.plan{border:1.5px dashed var(--plan);background:var(--planbg);color:var(--plantx)}
+.start{background:var(--sel);color:#fff}
+.hov{background:var(--selbg)}
+.today{box-shadow:inset 0 0 0 2px var(--tx)}
+.d{position:relative}
+.hol{background:var(--hol);color:var(--holtx)}
+.holdot{box-shadow:inset 0 0 0 2.5px #ED93B1}
+.holdot::after{content:"";position:absolute;left:3px;right:3px;bottom:3px;height:4px;border-radius:2px;background:#ED93B1}
+body.nohol .hol{background:transparent;color:inherit}
+body.nohol .holdot{box-shadow:none}
+body.nohol .holdot::after,body.nohol .wk,body.nohol .hl{display:none}
+.mode.hb.on{background:var(--hol);color:var(--holtx);border-color:var(--holln)}
+.wk{position:absolute;top:-3px;right:-2px;font-size:9px;line-height:12px;font-style:normal;padding:0 2px;border-radius:3px;background:var(--holln);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--tx2);font-weight:500;font-size:12px}
+td.n{text-align:right}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px}
+.tag.u{background:var(--usedbg);color:var(--usedtx)}
+.tag.p{background:var(--planbg);color:var(--plantx);border:1px dashed var(--plan)}
+.over{color:var(--red);font-size:11px;margin-left:4px}
+tfoot td{font-weight:600}
+.tw{overflow-x:auto}
+.modes{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.mode{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;font-size:14px;border-radius:8px}
+.mode .dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+.mode.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+body.m-actual .used{cursor:pointer}body.m-actual .used:hover{border-color:var(--tx)}
+body.m-actual .plan,body.m-plan .used{opacity:.55}
+td input{width:56px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--tx);font:inherit;text-align:right}
+td input.nt{width:160px;text-align:left}
+h2{font-size:16px;margin:24px 0 10px}
+.login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9}
+.lbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 28px 22px;width:320px}
+.lbox h1{font-size:20px;margin:0 0 4px}.lbox p{color:var(--tx2);font-size:13px;margin:0 0 18px}
+.lbox label{display:block;font-size:12px;color:var(--tx2);margin:10px 0 4px}
+.lbox input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--tx);font-size:14px}
+.lbox button{width:100%;margin-top:18px;padding:9px;background:var(--used);color:#fff;border:none;border-radius:8px;font-size:14px}
+.lerr{color:var(--red);font-size:12px;min-height:16px;margin-top:8px}
+body.locked .wrap{display:none}
+.lor{display:flex;align-items:center;gap:10px;color:var(--tx3);font-size:12px;margin:16px 0 0}
+.lor::before,.lor::after{content:"";flex:1;height:1px;background:var(--line)}
+.lbox button.gbtn{margin-top:12px;background:transparent;color:var(--tx);border:1px solid var(--line)}
+.gtag{display:none;font-size:12px;padding:4px 10px;border-radius:6px;background:var(--planbg);color:var(--plantx)}
+body.guest .gtag{display:inline-block}
+body.guest #btnGuest{display:none}
+body.guest #btnLogout{margin-left:auto}
+body.guest #mActual,body.guest #mPlan,body.guest #btnSuggest,body.guest #btnReset,body.guest #btnClear,body.guest td button{display:none}
+body.guest input{pointer-events:none;border-color:transparent}
+body.guest .d,body.guest .used{cursor:default}body.guest .d:hover{border-color:transparent}
+body.guest .plan,body.guest .used{opacity:1}
+</style>
+</head>
+<body class="locked">
+<div class="login" id="login"><div class="lbox" id="lform">
+<h1>返台假日曆</h1><p>登入可編輯；訪客可直接查看</p>
+<label for="lu">帳號</label><input id="lu" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
+<label for="lpw">密碼</label><input id="lpw" type="password" autocomplete="current-password">
+<button type="button" id="lbtn">登入（可編輯）</button><div class="lerr" id="lerr"></div><div class="lor"><span>或</span></div><button type="button" id="gbtn" class="gbtn">訪客查看（唯讀，免登入）</button></div></div>
+<div class="wrap">
+<div class="modes"><button class="mode on" data-mode="actual" id="mActual"><span class="dot" style="background:var(--used)"></span>實際休假調整</button><button class="mode" data-mode="plan" id="mPlan"><span class="dot" style="border:1.5px dashed var(--plan)"></span>預排休假</button><button class="mode hb on" id="btnHol"><span class="dot" style="background:var(--holln)"></span>中國國假：顯示</button><span class="gtag" id="gtag">訪客模式・唯讀</span><button id="btnGuest" style="margin-left:auto">訪客模式</button><button id="btnLogout">登出</button></div>
+<div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:4px"><h1 style="margin:0">2026 返台假日曆與預排</h1><span style="font-size:14px;color:var(--tx2)">部門：<b style="color:var(--tx);font-weight:600">DTC-DPC</b>　｜　姓名：<b style="color:var(--tx);font-weight:600">Bryant</b></span></div>
+<p class="sub" id="sub"></p>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="panel">
+ <div class="row">
+  <div class="param"><label>每年次數</label><input type="number" id="pCount" min="1" step="1" value="6"></div>
+  <div class="param"><label>每次天數</label><input type="number" id="pDays" min="1" step="1" value="8"></div>
+  <div class="legend">
+   <span><i class="sw" style="background:var(--used)"></i>已休</span>
+   <span><i class="sw" style="border:1.5px dashed var(--plan);background:var(--planbg)"></i>預排</span>
+   <span class="hl"><i class="sw" style="background:var(--hol);border:1px solid var(--holln)"></i>中國國定假日</span><span class="hl"><i class="sw" style="background:var(--used);box-shadow:inset 0 0 0 2px #ED93B1"></i>休假與國假重疊</span><span class="hl"><i class="sw" style="background:var(--holln);color:#fff;font-size:9px;font-style:normal;text-align:center;line-height:14px">班</i>調休上班</span><span><i class="sw" style="background:var(--sel)"></i>圈選起日</span>
+   <span><i class="sw" style="box-shadow:inset 0 0 0 2px var(--tx)"></i>今天</span>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:8px">
+   <button id="btnSuggest">載入建議預排</button><button id="btnReset">還原實際休假</button>
+   <button id="btnClear">清除全部預排</button>
+  </div>
+ </div>
+ <div class="msg" id="msg"></div>
+</div>
+
+<h2 style="margin-top:8px">休假明細</h2>
+<div class="panel tw"><table id="tbl"></table></div>
+<h2>休假日曆</h2>
+<div class="cal" id="cal"></div>
+</div>
+
+<script>
+const Y=2026;
+const WD='日一二三四五六';
+const DEF_ACTUAL=[
+ {s:[2,10],e:[2,23],leave:9,note:'春節；調班 3 + 請假 2'},
+ {s:[4,28],e:[5,4],leave:7,note:'跟五一連假相接'},
+ {s:[7,23],e:[7,30],leave:8,note:''},
+ {s:[10,9],e:[10,14],leave:6,note:''}
+];
+const KEY='leave-planner-2026';
+const HOL=[[1,1,1,3,'元旦'],[2,15,2,23,'春節'],[4,4,4,6,'清明節'],[5,1,5,5,'勞動節'],[6,19,6,21,'端午節'],[9,25,9,27,'中秋節'],[10,1,10,7,'國慶節']];
+const WORK=[[1,4],[2,14],[2,28],[5,9],[9,20],[10,10]];
+const dn=(m,d)=>Math.round((new Date(Y,m-1,d)-new Date(Y,0,1))/864e5);
+const fromDn=n=>{const t=new Date(Y,0,1+n);return[t.getMonth()+1,t.getDate()]};
+const fmt=n=>{const[m,d]=fromDn(n);return m+'/'+String(d).padStart(2,'0')};
+const wd=n=>WD[new Date(Y,0,1+n).getDay()];
+const defActual=()=>DEF_ACTUAL.map(u=>({a:dn(...u.s),b:dn(...u.e),leave:u.leave,note:u.note}));
+let actual=defActual(), plans=[], mode='actual', startSel=null, hoverDay=null;
+try{const x=JSON.parse(localStorage.getItem(KEY+'-actual')||'null');if(Array.isArray(x))actual=x}catch(e){}
+try{plans=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){plans=[]}
+try{const p=JSON.parse(localStorage.getItem(KEY+'-p')||'null');if(p){pCount.value=p.c;pDays.value=p.d}}catch(e){}
+
+const inAny=(n,arr)=>arr.findIndex(r=>n>=r.a&&n<=r.b);
+const holR=HOL.map(h=>({a:dn(h[0],h[1]),b:dn(h[2],h[3]),name:h[4]}));
+const workS=new Set(WORK.map(w=>dn(...w)));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(plans));localStorage.setItem(KEY+'-actual',JSON.stringify(actual));localStorage.setItem(KEY+'-p',JSON.stringify({c:+pCount.value,d:+pDays.value}))}catch(e){}};
+const setMsg=(t,c)=>{msg.textContent=t;msg.className='msg '+(c||'')};
+const label=()=>mode==='actual'?'實際休假':'預排';
+
+function setMode(m){
+ mode=m;startSel=null;hoverDay=null;
+ document.body.classList.remove('m-actual','m-plan');document.body.classList.add('m-'+m);
+ mActual.classList.toggle('on',m==='actual');mPlan.classList.toggle('on',m==='plan');
+ if(document.body.classList.contains('guest'))return render();
+ sub.textContent=m==='actual'
+  ?'實際休假調整模式：點兩下日期（起日 → 迄日）新增實際休假（綠色）；點綠色日期可刪除該次；返台假天數與備註可在上方「休假明細」修改。'
+  :'預排休假模式：點兩下日期（起日 → 迄日）圈選預排（虛線）；點虛線日期可取消。剩餘次數與天數會自動扣除。';
+ setMsg('');render();
+}
+
+function addRange(a,b){
+ if(a>b)[a,b]=[b,a];
+ for(let n=a;n<=b;n++){
+  if(inAny(n,actual)>=0)return setMsg('跟實際休假重疊（'+fmt(n)+'），請重新圈選。','err');
+  if(inAny(n,plans)>=0)return setMsg('跟預排重疊（'+fmt(n)+'），請重新圈選。','err');
+ }
+ const len=b-a+1, lim=+pDays.value;
+ if(mode==='actual'){actual.push({a,b,leave:len,note:''});actual.sort((x,y)=>x.a-y.a)}
+ else{plans.push({a,b});plans.sort((x,y)=>x.a-y.a)}
+ save();
+ setMsg('已新增'+label()+' '+fmt(a)+'–'+fmt(b)+'，共 '+len+' 天'+(len>lim?'（超過每次 '+lim+' 天上限）':'')+'。',len>lim?'err':'ok');
+}
+
+function stats(){
+ const C=+pCount.value||0, D=C*(+pDays.value||0);
+ const uC=actual.length, uD=actual.reduce((s,u)=>s+(+u.leave||0),0);
+ const pC=plans.length, pD=plans.reduce((s,p)=>s+p.b-p.a+1,0);
+ return{C,D,uC,uD,pC,pD,rC:C-uC-pC,rD:D-uD-pD};
+}
+
+function renderKpis(){
+ const s=stats();
+ const pct=x=>s.D?Math.max(0,Math.min(100,x/s.D*100)):0;
+ kpis.innerHTML=`
+ <div class="kpi"><div class="l">全年額度</div><div class="v">${s.C} 次 / ${s.D} 天</div><div class="s">每次 ${pDays.value} 天</div></div>
+ <div class="kpi"><div class="l">已休</div><div class="v" style="color:var(--used)">${s.uC} 次 / ${s.uD} 天</div><div class="s">返台假天數</div></div>
+ <div class="kpi"><div class="l">預排</div><div class="v" style="color:var(--plan)">${s.pC} 次 / ${s.pD} 天</div><div class="s">日曆上圈選的虛線</div></div>
+ <div class="kpi ${s.rC<0||s.rD<0?'warn':''}"><div class="l">剩餘（扣除預排後）</div><div class="v">${s.rC} 次 / ${s.rD} 天</div>
+  <div class="bar"><span style="width:${pct(s.uD)}%;background:var(--used)"></span><span style="width:${pct(s.pD)}%;background:var(--plan)"></span></div>
+  <div class="s">${s.rC<0||s.rD<0?'已超過額度':'綠＝已休，橘＝預排'}</div></div>`;
+}
+
+function renderCal(){
+ const now=new Date(), tY=now.getFullYear()===Y?dn(now.getMonth()+1,now.getDate()):-1;
+ let h='';
+ for(let m=1;m<=12;m++){
+  const f=new Date(Y,m-1,1).getDay(), n=new Date(Y,m,0).getDate();
+  let cells='',uc=0,pc=0,oc=0;
+  for(const w of WD)cells+=`<div class="h">${w}</div>`;
+  for(let i=0;i<f;i++)cells+='<div></div>';
+  for(let d=1;d<=n;d++){
+   const k=dn(m,d), w=(f+d-1)%7;
+   let c='d'+(w==0||w==6?' we':'');
+   const ui=inAny(k,actual), pi=inAny(k,plans);
+   if(ui>=0){c='d used';uc++}
+   else if(pi>=0){c='d plan';pc++}
+   else if(startSel!==null){
+    if(k===startSel)c+=' start';
+    else if(hoverDay!==null&&k>=Math.min(startSel,hoverDay)&&k<=Math.max(startSel,hoverDay))c+=' hov';
+   }
+   const hi=inAny(k,holR), hn=hi>=0?holR[hi].name:'';
+   if(hi>=0)c+=(ui>=0||pi>=0)?' holdot':' hol';
+   if(hi>=0&&ui>=0)oc++;
+   if(k===tY)c+=' today';
+   let tip=ui>=0?(mode==='actual'?'實際休假，點一下刪除':'實際休假'):pi>=0?(mode==='plan'?'預排，點一下取消':'預排'):'';
+   if(hn)tip=(tip?tip+'｜':'')+'國假：'+hn;
+   if(workS.has(k))tip=(tip?tip+'｜':'')+'調休上班';
+   cells+=`<div class="${c}" data-k="${k}" title="${tip}">${d}${workS.has(k)?'<i class="wk">班</i>':''}</div>`;
+  }
+  const b=(uc?`<span class="bd u">休 ${uc} 天</span>`:'')+(oc?`<span class="bd o hl">國假重疊 ${oc} 天</span>`:'')+(pc?`<span class="bd p">預排 ${pc} 天</span>`:'');
+  h+=`<div class="m"><div class="mt"><span>${m} 月</span><span class="badges">${b}</span></div><div class="g">${cells}</div></div>`;
+ }
+ cal.innerHTML=h;
+}
+
+function renderTable(){
+ const lim=+pDays.value;
+ const rows=[...actual.map((u,i)=>({...u,t:'u',idx:i})),...plans.map((p,i)=>({...p,t:'p',idx:i,leave:p.b-p.a+1}))].sort((x,y)=>x.a-y.a);
+ let h='<thead><tr><th>次數</th><th>狀態</th><th>期間</th><th>星期</th><th class="n">日曆天</th><th class="n">返台假</th><th>備註</th><th></th></tr></thead><tbody>';
+ let tc=0,tl=0;
+ rows.forEach((r,i)=>{
+  const cd=r.b-r.a+1;tc+=cd;tl+=(+r.leave||0);
+  const over=r.leave>lim?'<span class="over">超過 '+lim+' 天</span>':'';
+  const leaveCell=r.t==='u'?`<input type="number" min="0" step="1" value="${r.leave}" data-leave="${r.idx}">${over}`:r.leave+over;
+  const noteCell=r.t==='u'?`<input class="nt" value="${(r.note||'').replace(/"/g,'&quot;')}" data-note="${r.idx}">`:'';
+  const act=r.t==='u'?`<button data-delu="${r.idx}">刪除</button>`:`<button data-copy="${r.idx}">複製報告</button> <button data-del="${r.idx}">刪除</button>`;
+  h+=`<tr><td>第 ${i+1} 次</td><td><span class="tag ${r.t}">${r.t==='u'?'已休':'預排'}</span></td>
+  <td>${fmt(r.a)} – ${fmt(r.b)}</td><td>${wd(r.a)} → ${wd(r.b)}</td><td class="n">${cd}</td>
+  <td class="n">${leaveCell}</td><td>${noteCell}</td><td>${act}</td></tr>`;
+ });
+ const s=stats();
+ h+=`</tbody><tfoot><tr><td colspan="4">合計（已休 + 預排）</td><td class="n">${tc}</td><td class="n">${tl} / ${s.D}</td><td colspan="2">剩 ${s.rC} 次、${s.rD} 天</td></tr></tfoot>`;
+ tbl.innerHTML=h;
+}
+
+function render(){renderKpis();renderCal();renderTable()}
+
+const isGuest=()=>document.body.classList.contains('guest');
+cal.addEventListener('click',e=>{
+ if(isGuest())return;
+ const el=e.target.closest('.d');if(!el||el.dataset.k===undefined)return;
+ const k=+el.dataset.k, ui=inAny(k,actual), pi=inAny(k,plans);
+ if(startSel===null){
+  if(mode==='actual'&&ui>=0){const p=actual[ui];actual.splice(ui,1);save();setMsg('已刪除實際休假 '+fmt(p.a)+'–'+fmt(p.b)+'。','ok');return render()}
+  if(mode==='plan'&&pi>=0){const p=plans[pi];plans.splice(pi,1);save();setMsg('已取消預排 '+fmt(p.a)+'–'+fmt(p.b)+'。','ok');return render()}
+  if(ui>=0||pi>=0)return setMsg('這天是'+(ui>=0?'實際休假':'預排')+'，請切換到「'+(ui>=0?'實際休假調整':'預排休假')+'」再修改。','err');
+  startSel=k;setMsg(label()+'起日 '+fmt(k)+'，請再點迄日（再點同一天＝只休 1 天；按 Esc 取消）。');
+ }else{addRange(startSel,k);startSel=null;hoverDay=null}
+ render();
+});
+cal.addEventListener('mouseover',e=>{
+ if(startSel===null||isGuest())return;const el=e.target.closest('.d');if(!el||el.dataset.k===undefined)return;
+ const k=+el.dataset.k;if(k!==hoverDay){hoverDay=k;renderCal()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&startSel!==null){startSel=null;hoverDay=null;setMsg('已取消圈選。');renderCal()}});
+tbl.addEventListener('click',e=>{
+ if(isGuest())return;
+ const t=e.target.dataset;
+ if(t.del!==undefined){plans.splice(+t.del,1);save();setMsg('已刪除預排。','ok');render()}
+ if(t.delu!==undefined){const p=actual[+t.delu];actual.splice(+t.delu,1);save();setMsg('已刪除實際休假 '+fmt(p.a)+'–'+fmt(p.b)+'。','ok');render()}
+ if(t.copy!==undefined){
+  const p=plans[+t.copy], txt='報告：本次休假日期 '+fmt(p.a)+'-'+fmt(p.b)+'，請知悉，謝謝。';
+  const done=()=>{e.target.textContent='已複製';setTimeout(()=>e.target.textContent='複製報告',1500)};
+  try{navigator.clipboard.writeText(txt).then(done,()=>setMsg(txt))}catch(err){setMsg(txt)}
+ }
+});
+tbl.addEventListener('change',e=>{
+ if(isGuest())return;
+ const t=e.target.dataset;
+ if(t.leave!==undefined){actual[+t.leave].leave=Math.max(0,Math.round(+e.target.value||0));save();render()}
+ if(t.note!==undefined){actual[+t.note].note=e.target.value;save()}
+});
+let showHol=true;
+try{showHol=localStorage.getItem(KEY+'-hol')!=='0'}catch(e){}
+function applyHol(){document.body.classList.toggle('nohol',!showHol);btnHol.classList.toggle('on',showHol);btnHol.lastChild.textContent='中國國假：'+(showHol?'顯示':'隱藏')}
+btnHol.onclick=()=>{showHol=!showHol;try{localStorage.setItem(KEY+'-hol',showHol?'1':'0')}catch(e){}applyHol()};
+applyHol();
+mActual.onclick=()=>setMode('actual');
+mPlan.onclick=()=>setMode('plan');
+pCount.addEventListener('input',()=>{save();render()});
+pDays.addEventListener('input',()=>{save();render()});
+btnSuggest.onclick=()=>{
+ [[dn(11,20),dn(11,27)],[dn(12,24),dn(12,31)]].forEach(([a,b])=>{
+  let ok=true;for(let n=a;n<=b;n++)if(inAny(n,plans)>=0||inAny(n,actual)>=0)ok=false;
+  if(ok)plans.push({a,b});
+ });
+ plans.sort((x,y)=>x.a-y.a);save();setMsg('已載入建議預排。','ok');render();
+};
+btnReset.onclick=()=>{
+ if(btnReset.dataset.armed){actual=defActual();save();delete btnReset.dataset.armed;btnReset.textContent='還原實際休假';setMsg('實際休假已還原成原始 4 次。','ok');render()}
+ else{btnReset.dataset.armed='1';btnReset.textContent='再按一次確認還原';setTimeout(()=>{delete btnReset.dataset.armed;btnReset.textContent='還原實際休假'},3000)}
+};
+btnClear.onclick=()=>{plans=[];save();setMsg('已清除全部預排。','ok');render()};
+setMode('actual');
+
+</script>
+<script>
+const AUTH='c847e2fa65ddd3cb0c68c8f304ad4778835b40971710621b3d70a2fc8c03a6c0';
+function sha(t){
+ const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ const b=Array.from(unescape(encodeURIComponent(t)),c=>c.charCodeAt(0)),L=b.length*8;
+ b.push(0x80);while(b.length%64!==56)b.push(0);
+ for(let i=7;i>=0;i--)b.push(i>3?0:(L>>>(i*8))&255);
+ const r=(x,n)=>(x>>>n)|(x<<(32-n)),W=new Array(64);
+ for(let o=0;o<b.length;o+=64){
+  for(let i=0;i<16;i++)W[i]=(b[o+i*4]<<24)|(b[o+i*4+1]<<16)|(b[o+i*4+2]<<8)|b[o+i*4+3];
+  for(let i=16;i<64;i++){const s0=r(W[i-15],7)^r(W[i-15],18)^(W[i-15]>>>3),s1=r(W[i-2],17)^r(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0}
+  let[a,c,d,e,f,g,h,k]=H;
+  for(let i=0;i<64;i++){const S1=r(f,6)^r(f,11)^r(f,25),ch=(f&g)^(~f&h),t1=(k+S1+ch+K[i]+W[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&c)^(a&d)^(c&d),t2=(S0+mj)|0;k=h;h=g;g=f;f=(e+t1)|0;e=d;d=c;c=a;a=(t1+t2)|0}
+  [a,c,d,e,f,g,h,k].forEach((v,i)=>H[i]=(H[i]+v)|0);
+ }
+ return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+function unlock(role){document.body.classList.remove('locked');document.getElementById('login').style.display='none';
+ if(role==='guest'){document.body.classList.add('guest');startSel=null;sub.textContent='訪客模式：僅供查看，不能修改內容。需要編輯請按右上角「登入」。';btnLogout.textContent='登入';setMsg('');render()}}
+try{const a=sessionStorage.getItem('lp-auth');if(a===AUTH)unlock('admin');else if(a==='guest')unlock('guest')}catch(e){}
+document.getElementById('btnGuest').addEventListener('click',()=>{try{sessionStorage.setItem('lp-auth','guest')}catch(e){}unlock('guest');window.scrollTo(0,0)});
+document.getElementById('gbtn').addEventListener('click',()=>{try{sessionStorage.setItem('lp-auth','guest')}catch(e){}unlock('guest')});
+function doLogin(){
+ const u=document.getElementById('lu').value.trim(),p=document.getElementById('lpw').value.trim(),err=document.getElementById('lerr');
+ if(!u||!p){err.textContent='請輸入帳號和密碼';return}
+ if(sha(u+':'+p)===AUTH){try{sessionStorage.setItem('lp-auth',AUTH)}catch(e){}unlock('admin');err.textContent=''}
+ else{err.textContent='帳號或密碼錯誤';document.getElementById('lpw').value=''}
+}
+document.getElementById('lbtn').addEventListener('click',doLogin);
+['lu','lpw'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()}));
+document.getElementById('btnLogout').onclick=()=>{try{sessionStorage.removeItem('lp-auth')}catch(e){}location.reload()};
+</script>
+</body>
+</html>
